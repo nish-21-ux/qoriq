@@ -1,0 +1,91 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Owner {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String   @default("")
+  createdAt DateTime @default(now())
+  wills     DigitalWill[]
+passwordResetTokens PasswordResetToken[]
+}
+
+model DigitalWill {
+  id             String   @id @default(cuid())
+  title          String
+  status         String   @default("DRAFT")
+  inactivityDays Int      @default(30)
+  ownerId        String
+  owner          Owner    @relation(fields: [ownerId], references: [id])
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  guardians      Guardian[]
+  heirs          Heir[]
+  guardianVotes  GuardianVote[]
+}
+
+model Guardian {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  willId    String
+  will      DigitalWill @relation(fields: [willId], references: [id])
+  votes     GuardianVote[]
+
+  @@unique([email, willId])
+}
+
+model Heir {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  willId    String
+  will      DigitalWill @relation(fields: [willId], references: [id])
+}
+
+model GuardianVote {
+  id         String   @id @default(cuid())
+  decision   String
+  guardianId String
+  willId     String
+  createdAt  DateTime @default(now())
+
+  guardian   Guardian    @relation(fields: [guardianId], references: [id])
+  will       DigitalWill @relation(fields: [willId], references: [id])
+
+  @@unique([guardianId, willId])
+}
+
+model HeartbeatEvent {
+  id        String   @id @default(cuid())
+  ownerId   String
+  status    String   @default("ACTIVE")
+  createdAt DateTime @default(now())
+}
+
+model AuditEvent {
+  id        String   @id @default(cuid())
+  eventType String
+  details   String
+  createdAt DateTime @default(now())
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  ownerId   String
+  owner     Owner     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([ownerId])
+}
