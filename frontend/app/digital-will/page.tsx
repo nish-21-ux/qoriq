@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -217,9 +217,9 @@ export default function DigitalWillPage() {
     <main className="dashboard">
       <aside className="sidebar">
         <div className="brand">
-          <div className="brand-icon">A</div>
+          <div className="brand-icon">Q</div>
           <div>
-            <h2>AETHERPULSE</h2>
+            <h2>QORIQ</h2>
             <span>DECENTRALIZED LEGACY</span>
           </div>
         </div>
@@ -230,6 +230,8 @@ export default function DigitalWillPage() {
         <a href="/guardians" className="nav-item">Guardians</a>
         <a href="/heirs" className="nav-item">Heirs</a>
         <a href="/audit" className="nav-item">Audit Trail</a>
+<a href="/intelligence" className="nav-item">Intelligence Suite</a>
+<a href="/sentinel" className="nav-item">Sentinel</a>
 
         <div className="sidebar-bottom">
           <div className="secure-dot" />
@@ -237,185 +239,79 @@ export default function DigitalWillPage() {
         </div>
       </aside>
 
-      <section className="main-content">
+      <section className="main-content qoriq-will-page">
         <header className="topbar">
           <div>
-            <p className="eyebrow">LEGACY MANAGEMENT / RECORD</p>
+            <p className="eyebrow">WORKSPACE / LEGACY RECORD</p>
             <h1>Digital Will</h1>
+            <p className="muted">A transparent view of your recorded instructions and protocol state.</p>
           </div>
-
-          <div className="top-status">
-            <span className="status-dot" />
-            DEMO MODE
-          </div>
+          <div className="top-status"><span className="status-dot" /> DEMO MODE</div>
         </header>
 
-        <section className="welcome">
-          <div>
-            <p className="eyebrow">DIGITAL LEGACY CONTROL</p>
-            <h2>Your legacy. <span>Your instructions.</span></h2>
-            <p>
-              Review your will status and monitor activity through
-              the AetherPulse protocol.
-            </p>
+        <section className="will-intro">
+          <div className="will-intro-copy">
+            <p className="eyebrow">QORIQ / OWNER DIRECTIVE</p>
+            <h2>Your legacy, <span>on your terms.</span></h2>
+            <p>Review the current will record, inactivity policy and governance requirements connected to your account.</p>
+          </div>
+          <div className="will-record-stamp">
+            <span className="stamp-label">RECORD STATE</span>
+            <strong>{loading ? "SYNCING" : will?.status?.replaceAll("_", " ") ?? "NOT FOUND"}</strong>
+            <span className="stamp-foot">{will ? "LIVE API RECORD" : "AWAITING RECORD"}</span>
           </div>
         </section>
 
-        {error && (
-          <article className="panel" role="alert">
-            <p>{error}</p>
-            <button
-              className="refresh-button"
-              onClick={() => void loadData(true)}
-              disabled={refreshing}
-            >
-              {refreshing ? "Retrying..." : "Try again"}
-            </button>
-          </article>
-        )}
+        {error && <article className="will-alert" role="alert"><div><strong>Unable to load the record</strong><p>{error}</p></div><button className="refresh-button" onClick={() => void loadData(true)} disabled={refreshing}>{refreshing ? "Retrying..." : "Try again"}</button></article>}
+        {message && <article className="will-message" role="status"><span className="status-dot" />{message}</article>}
 
-        {message && (
-          <article className="panel" role="status">
-            <p>{message}</p>
-          </article>
-        )}
-
-        <section className="stats-grid">
-          <article className="stat-card">
-            <span className="stat-label">WILL STATUS</span>
-            <h2>
-              {loading
-                ? "Loading..."
-                : will?.status?.replaceAll("_", " ") ?? "Unavailable"}
-            </h2>
-            <p>Recorded protocol state</p>
-          </article>
-
-          <article className="stat-card">
-            <span className="stat-label">OWNER ACTIVITY</span>
-            <h2>
-              {loading ? "..." : lastHeartbeat ? "Recorded" : "No record"}
-            </h2>
-            <p>
-              {lastHeartbeat
-                ? new Date(lastHeartbeat).toLocaleString()
-                : "No heartbeat timestamp available"}
-            </p>
-          </article>
-
-          <article className="stat-card">
-            <span className="stat-label">APPROVAL THRESHOLD</span>
-            <h2>2 / 3</h2>
-            <p>Demo guardian governance</p>
-          </article>
-
-          <article className="stat-card">
-            <span className="stat-label">AUDIT EVENTS</span>
-            <h2>{loading ? "..." : events.length}</h2>
-            <p>Latest recorded events</p>
-          </article>
+        <section className="will-metrics" aria-label="Will summary">
+          <article className="will-metric"><span className="stat-label">INACTIVITY WINDOW</span><strong>{loading ? "â€”" : will?.inactivityDays != null ? `${will.inactivityDays} days` : "Not set"}</strong><span>Configured monitoring period</span></article>
+          <article className="will-metric"><span className="stat-label">LAST HEARTBEAT</span><strong>{loading ? "â€”" : lastHeartbeat ? new Date(lastHeartbeat).toLocaleDateString() : "No record"}</strong><span>{lastHeartbeat ? new Date(lastHeartbeat).toLocaleTimeString() : "Awaiting activity record"}</span></article>
+          <article className="will-metric"><span className="stat-label">GOVERNANCE THRESHOLD</span><strong>2 <i>/ 3</i></strong><span>Demo configuration</span></article>
+          <article className="will-metric"><span className="stat-label">AUDIT RECORDS</span><strong>{loading ? "â€”" : events.length.toString().padStart(2, "0")}</strong><span>Latest events retrieved</span></article>
         </section>
 
-        <section className="content-grid">
-          <article className="panel">
-            <div className="panel-heading">
-              <div>
-                <p className="eyebrow">WILL RECORD</p>
-                <h3>Authorization Overview</h3>
-              </div>
+        <section className="will-layout">
+          <article className="will-card will-record-card">
+            <div className="will-card-heading"><div><p className="eyebrow">01 / RECORD DETAILS</p><h3>Authorization overview</h3></div><span className="will-card-index">Q-01</span></div>
+            <div className="will-detail-list">
+              <div className="will-detail"><span>Record identifier</span><strong className="will-id">{will?.id ?? (loading ? "Loading recordâ€¦" : "No will record found")}</strong></div>
+              <div className="will-detail"><span>Record title</span><strong>{will?.title ?? "Digital Will"}</strong></div>
+              <div className="will-detail"><span>Protocol status</span><strong className="will-status-value">{loading ? "Synchronizing" : will?.status?.replaceAll("_", " ") ?? "Unavailable"}</strong></div>
+              <div className="will-detail"><span>Inactivity policy</span><strong>{will?.inactivityDays != null ? `${will.inactivityDays} days` : "Not available"}</strong></div>
             </div>
-
-            <div className="event-list">
-              <div className="event-row">
-                <div className="event-indicator" />
-                <div className="event-info">
-                  <strong>Will identifier</strong>
-                  <span>{will?.id ?? "No will record found"}</span>
-                </div>
-              </div>
-
-              <div className="event-row">
-                <div className="event-indicator" />
-                <div className="event-info">
-                  <strong>Record title</strong>
-                  <span>{will?.title ?? "Digital Will"}</span>
-                </div>
-              </div>
-
-              <div className="event-row">
-                <div className="event-indicator" />
-                <div className="event-info">
-                  <strong>Inactivity duration</strong>
-                  <span>
-                    {will?.inactivityDays != null
-                      ? `${will.inactivityDays} days`
-                      : "Not available"}
-                  </span>
-                </div>
-              </div>
+            <div className="will-heartbeat-box">
+              <div className="heartbeat-mini-icon">â†—</div>
+              <div><strong>Owner activity check</strong><p>Record a test heartbeat to update the activity log.</p></div>
             </div>
-
-            <p className="muted">
-              Inactivity is not proof of death or authorization
-              to release assets.
-            </p>
-
-            <button
-              className="primary-button"
-              onClick={sendHeartbeat}
-              disabled={heartbeatLoading || loading || !will}
-            >
-              {heartbeatLoading
-                ? "Recording Heartbeat..."
-                : "Send Test Heartbeat →"}
-            </button>
+            <button className="primary-button will-heartbeat-button" onClick={sendHeartbeat} disabled={heartbeatLoading || loading || !will}>{heartbeatLoading ? "Recording heartbeatâ€¦" : "Record test heartbeat  â†’"}</button>
           </article>
 
-          <article className="panel audit-panel">
-            <div className="panel-heading">
-              <div>
-                <p className="eyebrow">PROTOCOL HISTORY</p>
-                <h3>Recent Audit Events</h3>
-              </div>
+          <div className="will-side-stack">
+            <article className="will-card governance-card">
+              <div className="will-card-heading"><div><p className="eyebrow">02 / GOVERNANCE</p><h3>Guardian approval model</h3></div><span className="will-card-index">2 OF 3</span></div>
+              <div className="governance-track"><span /><span /><span /></div>
+              <div className="governance-caption"><strong>Threshold configured: 2 / 3</strong><span>Demo policy</span></div>
+              <p className="will-card-note">The threshold describes the demo governance configuration. It does not establish independent guardian identity verification.</p>
+            </article>
 
-              <button
-                className="refresh-button"
-                onClick={() => void loadData(true)}
-                disabled={refreshing}
-              >
-                {refreshing ? "Refreshing..." : "Refresh ↻"}
-              </button>
-            </div>
-
-            {loading ? (
-              <p className="muted">Loading audit records...</p>
-            ) : events.length === 0 ? (
-              <p className="muted">No audit events found.</p>
-            ) : (
-              <div className="event-list">
-                {events.map((event) => (
-                  <div className="event-row" key={event.id}>
-                    <div className="event-indicator" />
-                    <div className="event-info">
-                      <strong>
-                        {event.eventType.replaceAll("_", " ")}
-                      </strong>
-                      <span>
-                        {new Date(event.createdAt).toLocaleString()}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </article>
+            <article className="will-card safeguards-card">
+              <div className="will-card-heading"><div><p className="eyebrow">03 / SAFEGUARDS</p><h3>Protocol boundaries</h3></div><span className="safeguard-mark">!</span></div>
+              <div className="safeguard-line"><span className="safeguard-dot" /><p><strong>Inactivity is not proof of death.</strong><br />A missed heartbeat alone cannot establish a person's status.</p></div>
+              <div className="safeguard-line"><span className="safeguard-dot" /><p><strong>No asset transfer is enabled.</strong><br />This environment records demo activity only.</p></div>
+            </article>
+          </div>
         </section>
 
-        <footer>
-          <span>AETHERPULSE PROTOCOL © 2026</span>
-          <span>INACTIVITY ≠ PROOF OF DEATH</span>
-        </footer>
+        <section className="will-card will-audit-card">
+          <div className="will-card-heading"><div><p className="eyebrow">04 / EVENT LOG</p><h3>Recent protocol activity</h3></div><button className="refresh-button" onClick={() => void loadData(true)} disabled={refreshing}>{refreshing ? "Refreshingâ€¦" : "Refresh records  â†»"}</button></div>
+          {loading ? <p className="will-empty">Retrieving recent audit recordsâ€¦</p> : events.length === 0 ? <p className="will-empty">No audit events are currently available.</p> : <div className="will-audit-list">{events.map((event, index) => <div className="will-audit-row" key={event.id}><span className="audit-sequence">{String(index + 1).padStart(2, "0")}</span><span className="audit-event-name">{event.eventType.replaceAll("_", " ")}</span><time>{new Date(event.createdAt).toLocaleString()}</time><span className="audit-event-dot" /></div>)}</div>}
+        </section>
+
+        <footer><span>QORIQ PROTOCOL Â© 2026</span><span>INACTIVITY â‰  PROOF OF DEATH</span></footer>
       </section>
     </main>
   );
 }
+

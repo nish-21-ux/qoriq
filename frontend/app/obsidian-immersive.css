@@ -1,0 +1,59 @@
+/* QORIQ OBSIDIAN / shared cinematic 3D layer */
+:root{--obsidian-line:rgba(204,220,240,.13);--obsidian-light:rgba(170,198,230,.18)}
+html,body{background:#040506!important}
+body{overflow-x:hidden;background:radial-gradient(ellipse at 50% -12%,rgba(117,145,181,.13),transparent 48%),#040506!important}
+.qoriq-atmosphere{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;perspective:1200px;isolation:isolate;opacity:.82}
+.qoriq-atmosphere-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(194,214,239,.027) 1px,transparent 1px),linear-gradient(90deg,rgba(194,214,239,.027) 1px,transparent 1px);background-size:76px 76px;mask-image:linear-gradient(to bottom,#000 0%,transparent 86%);transform:perspective(850px) rotateX(61deg) scale(1.65);transform-origin:50% 0;opacity:.38}
+.qoriq-atmosphere-glow{position:absolute;border-radius:50%;filter:blur(75px);opacity:.16;animation:obsidian-glow-drift 18s ease-in-out infinite alternate}
+.qoriq-atmosphere-glow-a{width:440px;height:440px;right:-110px;top:5%;background:#7897bd}
+.qoriq-atmosphere-glow-b{width:330px;height:330px;left:-140px;bottom:4%;background:#344b69;animation-delay:-8s}
+.qoriq-atmosphere-core-wrap{position:absolute;width:410px;height:410px;right:3.5%;top:10%;transform-style:preserve-3d;opacity:.20;filter:blur(.15px);animation:obsidian-scene-float 12s ease-in-out infinite}
+.qoriq-atmosphere-core{position:absolute;left:50%;top:50%;width:154px;height:154px;transform:translate(-50%,-50%) translateZ(35px);border-radius:50%;background:radial-gradient(circle at 31% 25%,#dce7f3 0%,#77899d 8%,#26313e 25%,#080b10 59%,#020304 76%);box-shadow:inset -18px -18px 35px #020304,inset 9px 8px 22px rgba(239,246,255,.28),0 0 45px rgba(132,165,207,.19),0 0 115px rgba(99,137,185,.1);display:grid;place-items:center}
+.qoriq-atmosphere-core:before{content:"";position:absolute;inset:8px;border-radius:50%;border:1px solid rgba(220,235,250,.19);box-shadow:inset 0 0 24px rgba(210,228,250,.08)}
+.qoriq-atmosphere-core-mark{font:800 45px/1 var(--display,Arial);letter-spacing:-5px;color:rgba(226,237,249,.78);text-shadow:0 0 22px rgba(183,210,240,.42);transform:translateX(-2px)}
+.qoriq-atmosphere-core-shine{position:absolute;inset:0;border-radius:50%;background:linear-gradient(125deg,transparent 34%,rgba(255,255,255,.13) 48%,transparent 58%);mix-blend-mode:screen}
+.qoriq-atmosphere-orbit{position:absolute;left:50%;top:50%;border:1px solid rgba(183,209,239,.3);border-radius:50%;transform-style:preserve-3d}
+.qoriq-atmosphere-orbit i{position:absolute;left:50%;top:-4px;width:7px;height:7px;border-radius:50%;background:#d9e9fa;box-shadow:0 0 12px 3px rgba(170,207,249,.6)}
+.qoriq-atmosphere-orbit.orbit-one{width:310px;height:116px;margin:-58px 0 0 -155px;transform:rotateX(68deg) rotateZ(-22deg);animation:obsidian-orbit-one 24s linear infinite}
+.qoriq-atmosphere-orbit.orbit-two{width:360px;height:142px;margin:-71px 0 0 -180px;transform:rotateY(66deg) rotateZ(38deg);animation:obsidian-orbit-two 31s linear infinite}
+.qoriq-atmosphere-orbit.orbit-three{width:275px;height:275px;margin:-137px 0 0 -137px;border-color:rgba(205,223,245,.14);transform:rotateX(76deg) rotateZ(10deg);animation:obsidian-orbit-three 38s linear infinite}
+.qoriq-atmosphere-particle{position:absolute;width:3px;height:3px;border-radius:50%;background:#d8e8f8;box-shadow:0 0 13px 3px rgba(158,196,239,.45);animation:obsidian-particle 8s ease-in-out infinite}
+.particle-a{top:24%;right:27%}.particle-b{top:44%;right:8%;animation-delay:-2s}.particle-c{bottom:20%;right:37%;animation-delay:-4s}.particle-d{top:14%;left:38%;animation-delay:-6s}
+.dashboard,.q-auth-shell{position:relative;z-index:1;isolation:isolate;background:transparent!important}
+.sidebar{position:relative;z-index:2;backdrop-filter:blur(22px) saturate(125%)!important}
+.main-content{position:relative;z-index:1}
+/* Layered, tactile cards across every workspace */
+.stat-card,.panel,.will-card,.guardian-card,.heirs-card,.audit-metric,.audit-ledger,.audit-safeguard,.q-auth-card{transform-style:preserve-3d;backface-visibility:hidden;transition:transform .42s cubic-bezier(.2,.75,.2,1),border-color .42s,box-shadow .42s,background .42s!important}
+.stat-card:hover,.panel:hover,.will-card:hover,.guardian-card:hover,.heirs-card:hover,.audit-metric:hover,.audit-ledger:hover,.audit-safeguard:hover{transform:perspective(1100px) translateY(-5px) rotateX(1.15deg) rotateY(-.35deg)!important;border-color:rgba(191,216,246,.25)!important;box-shadow:0 28px 65px rgba(0,0,0,.48),0 0 34px rgba(119,158,205,.065),inset 0 1px 0 rgba(255,255,255,.075)!important}
+.stat-card:after,.panel:after,.will-card:after,.guardian-card:after,.heirs-card:after,.audit-metric:after,.audit-ledger:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(118deg,transparent 24%,rgba(222,236,252,.045) 46%,transparent 64%);transform:translateX(-125%);transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.stat-card:hover:after,.panel:hover:after,.will-card:hover:after,.guardian-card:hover:after,.heirs-card:hover:after,.audit-metric:hover:after,.audit-ledger:hover:after{transform:translateX(125%)}
+.welcome,.will-intro,.guardian-intro,.heirs-intro,.audit-hero{transform-style:preserve-3d;box-shadow:0 30px 95px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.065)!important}
+.will-intro:after,.guardian-intro:after,.heirs-intro:after,.audit-hero:after{content:"";position:absolute;right:7%;top:50%;width:210px;height:210px;border:1px solid rgba(193,217,244,.13);border-radius:50%;transform:translateY(-50%) rotateX(68deg);box-shadow:0 0 0 22px rgba(183,209,239,.018),0 0 0 48px rgba(183,209,239,.012),inset 0 0 35px rgba(150,185,224,.035);pointer-events:none;animation:obsidian-hero-ring 19s linear infinite}
+.will-intro:before,.guardian-intro:before,.heirs-intro:before,.audit-hero:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 15%,rgba(214,230,250,.05) 48%,transparent 72%);transform:translateX(-110%);animation:obsidian-sweep 13s ease-in-out infinite}
+.will-intro>* ,.guardian-intro>* ,.heirs-intro>* ,.audit-hero>*{position:relative;z-index:1}
+.will-card-heading,.guardian-card-head,.heirs-card-head,.audit-ledger-head{transform:translateZ(12px)}
+/* Auth becomes a dimensional black-glass chamber */
+.q-auth-shell{overflow:hidden;background:radial-gradient(ellipse at 50% 0%,rgba(117,145,181,.14),transparent 48%),transparent!important}
+.q-auth-orbit{transform-style:preserve-3d;animation:obsidian-auth-orbit 46s linear infinite}
+.q-auth-orbit-two{animation-direction:reverse;animation-duration:62s}
+.q-auth-card{transform:perspective(1200px) rotateX(.7deg);backdrop-filter:blur(22px) saturate(130%);box-shadow:0 38px 120px rgba(0,0,0,.72),0 0 65px rgba(107,145,190,.07),inset 0 1px 0 rgba(255,255,255,.075)!important}
+.q-auth-card:hover{transform:perspective(1200px) rotateX(0deg) translateY(-3px)!important}
+.q-auth-mark{transform:translateZ(18px);box-shadow:0 0 38px rgba(133,173,222,.17),inset 0 1px 0 rgba(255,255,255,.2)!important}
+/* Controls get crisp physical feedback without changing their actions */
+button,.nav-item,.refresh-button,.primary-button{transform-style:preserve-3d;transition:transform .22s ease,box-shadow .22s ease,filter .22s ease!important}
+button:hover:not(:disabled){filter:brightness(1.13)}
+.primary-button:hover:not(:disabled),.q-auth-form button:hover:not(:disabled){transform:translateY(-2px) translateZ(8px)!important;box-shadow:0 13px 32px rgba(86,126,174,.2),inset 0 1px 0 rgba(255,255,255,.14)!important}
+.nav-item.active{box-shadow:inset 2px 0 #d0dfef,0 7px 25px rgba(112,151,198,.07)!important}
+.audit-table tbody tr{transition:background .25s,transform .25s}
+.audit-table tbody tr:hover{background:rgba(184,210,240,.045)!important;transform:translateX(3px)}
+@keyframes obsidian-orbit-one{to{transform:rotateX(68deg) rotateZ(338deg)}}
+@keyframes obsidian-orbit-two{to{transform:rotateY(66deg) rotateZ(398deg)}}
+@keyframes obsidian-orbit-three{to{transform:rotateX(76deg) rotateZ(370deg)}}
+@keyframes obsidian-scene-float{0%,100%{transform:translate3d(0,0,0) rotateY(-7deg)}50%{transform:translate3d(-8px,13px,0) rotateY(8deg)}}
+@keyframes obsidian-glow-drift{from{transform:translate3d(0,0,0) scale(.92)}to{transform:translate3d(-35px,24px,0) scale(1.08)}}
+@keyframes obsidian-particle{0%,100%{transform:translate3d(0,0,0);opacity:.25}50%{transform:translate3d(10px,-20px,12px);opacity:.9}}
+@keyframes obsidian-hero-ring{to{transform:translateY(-50%) rotateX(68deg) rotateZ(360deg)}}
+@keyframes obsidian-sweep{0%,72%,100%{transform:translateX(-110%)}86%{transform:translateX(110%)}}
+@keyframes obsidian-auth-orbit{to{transform:rotate(360deg)}}
+@media(max-width:760px){.qoriq-atmosphere-core-wrap{right:-185px;top:6%;transform:scale(.72);opacity:.12}.will-intro:after,.guardian-intro:after,.heirs-intro:after,.audit-hero:after{right:-75px;opacity:.65}.stat-card:hover,.panel:hover,.will-card:hover,.guardian-card:hover,.heirs-card:hover,.audit-metric:hover,.audit-ledger:hover{transform:translateY(-2px)!important}}
+@media(prefers-reduced-motion:reduce){.qoriq-atmosphere *,.qoriq-atmosphere,.will-intro:after,.guardian-intro:after,.heirs-intro:after,.audit-hero:after,.will-intro:before,.guardian-intro:before,.heirs-intro:before,.audit-hero:before{animation:none!important}.stat-card,.panel,.will-card,.guardian-card,.heirs-card,.audit-metric,.audit-ledger,.audit-safeguard,.q-auth-card{transition:none!important}}

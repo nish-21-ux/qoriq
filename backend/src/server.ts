@@ -177,7 +177,7 @@ app.post("/api/auth/register", async (req, res) => {
     ) {
       return res.status(400).json({
         success: false,
-        message: "Name, valid email, and password (8â€“72 bytes) are required."
+        message: "Name, valid email, and password (8Ã¢â‚¬â€œ72 bytes) are required."
       });
     }
 
@@ -1364,6 +1364,242 @@ app.get("/api/audit", authenticateToken, async (req, res) => {
 });
 
 // --------------------------------------------------
+
+// --------------------------------------------------
+// QORIQ SENTINEL - AUTHENTICATED AI ANALYSIS
+// --------------------------------------------------
+
+app.post("/api/sentinel/analyze", authenticateToken, apiLimiter, async (req, res) => {
+  try {
+    const ownerId = getOwnerId(res);
+
+    const heartbeatEvents = await prisma.heartbeatEvent.findMany({
+      where: { ownerId },
+      orderBy: { createdAt: "desc" },
+      take: 100,
+      select: { createdAt: true }
+    });
+
+    const chronological = heartbeatEvents.reverse();
+
+    const intervals = [];
+
+    for (let i = 1; i < chronological.length; i++) {
+      const minutes =
+        (new Date(chronological[i].createdAt).getTime() -
+          new Date(chronological[i - 1].createdAt).getTime()) / 60000;
+
+      if (Number.isFinite(minutes) && minutes >= 0) {
+        intervals.push(minutes);
+      }
+    }
+
+    if (intervals.length < 5) {
+      return res.status(200).json({
+        success: true,
+        status: "insufficient_data",
+        heartbeatCount: heartbeatEvents.length,
+        requiredIntervals: 5,
+        availableIntervals: intervals.length,
+        message: "More real heartbeat history is required for AI analysis."
+      });
+    }
+
+    const aiResponse = await fetch("http://127.0.0.1:8000/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ intervals })
+    });
+
+    if (!aiResponse.ok) {
+      return res.status(502).json({
+        success: false,
+        message: "Sentinel AI engine returned an error."
+      });
+    }
+
+    const analysis = await aiResponse.json();
+
+    return res.json({
+      success: true,
+      status: analysis.status,
+      heartbeatCount: heartbeatEvents.length,
+      intervalsAnalyzed: intervals.length,
+      analysis,
+      warning: "INACTIVITY IS NOT PROOF OF DEATH. This analysis cannot approve guardians or authorize asset release."
+    });
+  } catch (error) {
+    console.error("Sentinel analysis error:", error);
+
+    return res.status(502).json({
+      success: false,
+      message: "Sentinel analysis could not be completed."
+    });
+  }
+});
+
+
+// --------------------------------------------------
+// QORIQ INTELLIGENCE - OWNER-SCOPED ANALYTICS
+// --------------------------------------------------
+
+app.get("/api/intelligence/analytics", authenticateToken, apiLimiter, async (req, res) => {
+  try {
+    const ownerId = getOwnerId(res);
+
+    const [owner, wills, heartbeats] = await Promise.all([
+      prisma.owner.findUnique({
+        where: { id: ownerId },
+        select: { createdAt: true }
+      }),
+      prisma.digitalWill.findMany({
+        where: { ownerId },
+        include: {
+          guardians: {
+            include: {
+              votes: {
+                select: {
+                  decision: true,
+                  createdAt: true
+                }
+              }
+            }
+          },
+          heirs: true
+        }
+      }),
+      prisma.heartbeatEvent.findMany({
+        where: { ownerId },
+        orderBy: { createdAt: "desc" },
+        take: 1000,
+        select: {
+          createdAt: true,
+          status: true
+        }
+      })
+    ]);
+
+    if (!owner) {
+      return res.status(404).json({
+        success: false,
+        message: "Owner account not found."
+      });
+    }
+
+    const guardians = wills.flatMap(will => will.guardians);
+    const heirs = wills.flatMap(will => will.heirs);
+    const votes = guardians.flatMap(guardian => guardian.votes);
+
+    const chronological = [...heartbeats].reverse();
+    const intervals: number[] = [];
+
+    for (let i = 1; i < chronological.length; i++) {
+      const minutes =
+        (new Date(chronological[i].createdAt).getTime() -
+         new Date(chronological[i - 1].createdAt).getTime()) / 60000;
+
+      if (Number.isFinite(minutes) && minutes >= 0) {
+        intervals.push(minutes);
+      }
+    }
+
+    const meanInterval = intervals.length
+      ? intervals.reduce((sum, value) => sum + value, 0) / intervals.length
+      : null;
+
+    const decisionBreakdown: Record<string, number> = {};
+
+    for (const vote of votes) {
+      const decision = vote.decision.toUpperCase();
+      decisionBreakdown[decision] =
+        (decisionBreakdown[decision] || 0) + 1;
+    }
+
+    const heartbeatStatus: Record<string, number> = {};
+
+    for (const event of heartbeats) {
+      const status = event.status.toUpperCase();
+      heartbeatStatus[status] =
+        (heartbeatStatus[status] || 0) + 1;
+    }
+
+    return res.json({
+      success: true,
+      scope: "authenticated_owner",
+      generatedAt: new Date().toISOString(),
+
+      account: {
+        createdAt: owner.createdAt
+      },
+
+      digitalLegacy: {
+        totalWills: wills.length,
+        activeWills: wills.filter(
+          will => will.status.toUpperCase() === "ACTIVE"
+        ).length,
+        guardians: guardians.length,
+        heirs: heirs.length,
+        guardianVotes: votes.length,
+        voteDecisions: decisionBreakdown
+      },
+
+      activity: {
+        heartbeatCount: heartbeats.length,
+        intervalsAnalyzed: intervals.length,
+        meanIntervalMinutes: meanInterval === null
+          ? null
+          : Number(meanInterval.toFixed(2)),
+        heartbeatStatuses: heartbeatStatus
+      },
+
+      limitations: [
+        "Metrics represent this authenticated owner's records only.",
+        "Guardian response time cannot be calculated because guardian creation timestamps are not stored.",
+        "Platform-wide business metrics are not represented."
+      ]
+    });
+
+  } catch (error) {
+    console.error("QORIQ intelligence analytics error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Intelligence analytics could not be generated."
+    });
+  }
+});
+
+app.get("/api/intelligence/heartbeat-history", authenticateToken, apiLimiter, async (req, res) => {
+  try {
+    const ownerId = getOwnerId(res);
+
+    const events = await prisma.heartbeatEvent.findMany({
+      where: { ownerId },
+      orderBy: { createdAt: "asc" },
+      take: 100,
+      select: { id: true, createdAt: true, status: true }
+    });
+
+    const history = events.map((event, index) => ({
+      timestamp: event.createdAt,
+      status: event.status,
+      intervalMinutes: index > 0
+        ? Number(((new Date(event.createdAt).getTime() -
+          new Date(events[index - 1].createdAt).getTime()) / 60000).toFixed(2))
+        : null
+    }));
+
+    res.json({
+      success: true,
+      count: history.length,
+      history
+    });
+  } catch (error) {
+    console.error("Heartbeat history error:", error);
+    res.status(500).json({ success: false, message: "Could not load heartbeat history." });
+  }
+});
+
 // START SERVER
 // --------------------------------------------------
 
@@ -1373,4 +1609,6 @@ app.listen(PORT, "127.0.0.1", () => {
   console.log(`AetherPulse API running at http://127.0.0.1:${PORT}`);
   console.log(`Demo mode: ${DEMO_MODE ? "ON" : "OFF"}`);
 });
+
+
 

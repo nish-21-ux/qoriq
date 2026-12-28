@@ -45,3 +45,57 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+
+# QORIQ local backups
+QORIQ-*-BACKUP-*/
+QORIQ-STABLE-RELEASE-*/
+QORIQ-*-REPAIR-*/
+QORIQ-COMMAND-CENTER-INTEGRATION-*/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencies and generated output
+node_modules/
+.next/
+out/
+dist/
+__pycache__/
+.venv/
+venv/
+
+# Local databases and runtime files
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Model weights (manage separately)
+weights/
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.backup
+*.pre-restore-*
+*.pre-modules-*
+*.pre-nexus-backup
+
+# Temporary model downloads and backups
+*.part
+*.bak
+*.before-*
+*.joblib
+
+# Local AI experiment data
+ai-engine/qoriq_ai_lab_store/
+
+# Local backup artifacts
+*.backup
+*.pre-restore-*
+*.pre-modules-*
+*.pre-nexus-backup

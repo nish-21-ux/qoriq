@@ -1,33 +1,111 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
 :root {
-  --background: #080b14;
-  --foreground: #f4f6ff;
-  --muted: #929bb3;
-  --panel: #111827;
-  --border: rgba(148, 163, 184, 0.15);
-  --accent: #8b7cff;
-  --cyan: #38d9e6;
+  color-scheme: dark;
+  --background: #090c11;
+  --foreground: #edf2f8;
+  --muted: #8995a5;
+  --panel: #101720;
+  --panel-raised: #141e29;
+  --border: rgba(160, 179, 199, .13);
+  --border-strong: rgba(160, 179, 199, .22);
+  --accent: #69a9ff;
+  --accent-strong: #3988ee;
+  --cyan: #75d5e7;
+  --success: #65d6a5;
+  --danger: #ff777f;
+  --mono: 'DM Mono', 'Consolas', monospace;
+  --sans: 'DM Sans', Arial, sans-serif;
+  --display: 'Manrope', 'DM Sans', sans-serif;
 }
 
-* {
-  box-sizing: border-box;
-}
-
-html {
-  min-height: 100%;
-}
-
+* { box-sizing: border-box; }
+html { min-height: 100%; background: var(--background); }
 body {
   margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(ellipse at 15% 0%, rgba(91, 76, 190, 0.16), transparent 38%),
-    radial-gradient(ellipse at 90% 20%, rgba(28, 164, 184, 0.10), transparent 35%),
-    var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background:
+    linear-gradient(180deg, rgba(21, 34, 49, .28), transparent 280px),
+    var(--background);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
 }
+button, input, textarea, select { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+a { color: inherit; }
+::selection { color: #fff; background: rgba(65, 139, 231, .38); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-button,
-input {
-  font: inherit;
+
+
+/* QORIQ // OBSIDIAN SIGNATURE — premium black visual layer */
+:root {
+  --background:#050607;
+  --foreground:#f4f6f8;
+  --muted:#858b95;
+  --panel:#0b0d10;
+  --panel-raised:#101318;
+  --border:rgba(224,232,242,.085);
+  --border-strong:rgba(224,232,242,.16);
+  --accent:#b7c9df;
+  --accent-strong:#e6edf5;
+  --cyan:#9cb8d8;
+  --success:#9bd7b5;
+  --danger:#e58d96;
 }
+html,body{background:#050607!important}
+body{background:radial-gradient(ellipse at 50% -18%,rgba(111,137,170,.12),transparent 43%),#050607!important}
+.dashboard{background:transparent!important;position:relative;isolation:isolate}
+.dashboard:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.17;background-image:linear-gradient(rgba(210,225,245,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(210,225,245,.035) 1px,transparent 1px);background-size:64px 64px;mask-image:linear-gradient(to bottom,black,transparent 82%)}
+.sidebar{background:rgba(7,8,10,.94)!important;border-right-color:rgba(224,232,242,.075)!important;backdrop-filter:blur(18px)}
+.brand-icon{background:linear-gradient(145deg,#202a36,#090c10)!important;border-color:rgba(205,220,239,.28)!important;color:#e5edf7!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 30px rgba(0,0,0,.4)}
+.brand h2{letter-spacing:3.8px!important;color:#f4f6f8}
+.nav-item{border-radius:4px!important;color:#858d98!important;transition:background .25s,border-color .25s,color .25s,transform .25s!important}
+.nav-item:hover{transform:translateX(3px);background:rgba(255,255,255,.045)!important;color:#fff!important}
+.nav-item.active{background:linear-gradient(90deg,rgba(164,192,224,.13),rgba(164,192,224,.025))!important;border-color:rgba(194,215,239,.16)!important;box-shadow:inset 2px 0 #c2d4e8!important;color:#f1f5fa!important}
+.main-content{position:relative}
+.topbar{border-bottom-color:rgba(224,232,242,.09)!important}
+.topbar h1{letter-spacing:-1.1px!important;font-weight:650!important}
+.top-status,.live-badge{color:#c0d8c9!important;background:rgba(128,190,151,.055)!important;border-color:rgba(128,190,151,.18)!important;border-radius:3px!important}
+.welcome,.will-intro,.guardian-intro,.heirs-intro,.audit-hero{position:relative;isolation:isolate;overflow:hidden;border-radius:5px!important;border-color:rgba(213,226,243,.13)!important;background:radial-gradient(ellipse at 78% 45%,rgba(103,132,170,.17),transparent 36%),linear-gradient(115deg,#11151b 0%,#090b0e 62%,#0d1117 100%)!important;box-shadow:0 24px 80px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.045)!important}
+.welcome:before,.will-intro:before,.guardian-intro:before,.heirs-intro:before,.audit-hero:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(115deg,transparent 25%,rgba(215,230,248,.035) 48%,transparent 70%);transform:translateX(-100%);animation:qoriq-sheen 12s ease-in-out infinite}
+.welcome:after{right:10%!important;top:-165px!important;width:360px!important;height:360px!important;border-color:rgba(174,202,234,.16)!important;box-shadow:0 0 0 28px rgba(174,202,234,.025),0 0 0 58px rgba(174,202,234,.018),0 0 100px rgba(101,142,190,.08)!important}
+.welcome .eyebrow,.will-intro-copy .eyebrow{color:#a9bfd9!important}
+.welcome h2 span{color:#d2e1f2!important}
+.pulse-graphic{perspective:900px;transform-style:preserve-3d;filter:drop-shadow(0 0 34px rgba(124,162,207,.13))}
+.pulse-ring{border-color:rgba(180,207,237,.35)!important;box-shadow:inset 0 0 24px rgba(142,179,222,.045),0 0 25px rgba(142,179,222,.08);transform-style:preserve-3d}
+.ring-one{animation:qoriq-orbit-a 18s linear infinite}
+.ring-two{border-color:rgba(213,226,242,.48)!important;animation:qoriq-orbit-b 13s linear infinite}
+.pulse-core{border-radius:15px!important;background:linear-gradient(145deg,#263548,#090d13)!important;border-color:rgba(208,226,248,.45)!important;color:#edf5ff!important;box-shadow:0 0 34px rgba(115,158,211,.24),inset 0 1px 0 rgba(255,255,255,.2)!important;transform:translateZ(32px);animation:qoriq-core-float 5s ease-in-out infinite}
+.stat-card,.panel,.guardian-card,.heirs-card,.audit-metric,.audit-ledger,.audit-safeguard{position:relative;overflow:hidden;border-radius:5px!important;border-color:rgba(220,230,243,.095)!important;background:linear-gradient(145deg,rgba(16,19,24,.98),rgba(8,10,13,.98))!important;box-shadow:0 12px 34px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.035)!important;transition:transform .32s cubic-bezier(.2,.75,.25,1),border-color .32s,box-shadow .32s!important;transform-style:preserve-3d}
+.stat-card:hover,.panel:hover,.guardian-card:hover,.heirs-card:hover,.audit-metric:hover,.audit-ledger:hover{transform:translateY(-4px) perspective(900px) rotateX(.6deg)!important;border-color:rgba(184,210,240,.22)!important;box-shadow:0 22px 48px rgba(0,0,0,.4),0 0 28px rgba(113,151,195,.045),inset 0 1px 0 rgba(255,255,255,.055)!important}
+.stat-card:before{background:linear-gradient(180deg,#c8d9ed,rgba(125,157,194,.15))!important;width:1px!important}
+.stat-card h2,.guardian-metric strong,.heirs-metric strong,.audit-metric strong{color:#f0f4f9!important}
+.stat-label,.eyebrow,.nav-label{letter-spacing:1.45px!important}
+.panel h3,.guardian-card-head h3,.heirs-card-head h3{color:#edf2f8!important}
+.heartbeat-circle{border-color:rgba(174,205,239,.34)!important;background:radial-gradient(circle at 35% 28%,rgba(169,202,239,.17),rgba(13,20,29,.25) 65%)!important;color:#d4e5f8!important;box-shadow:0 0 0 9px rgba(145,180,220,.025),0 0 45px rgba(111,156,207,.12),inset 0 0 24px rgba(145,180,220,.06)!important;animation:qoriq-heartbeat-glow 3.8s ease-in-out infinite}
+.primary-button{border-radius:3px!important;border-color:rgba(187,211,239,.35)!important;background:linear-gradient(110deg,#26384d,#111a25)!important;color:#f2f6fc!important;box-shadow:0 8px 24px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.1)}
+.primary-button:hover{background:linear-gradient(110deg,#354b65,#182331)!important;box-shadow:0 10px 28px rgba(69,104,147,.16)}
+.refresh-button{border-radius:3px!important;color:#c2d1e3!important}
+.guardian-avatar,.heirs-avatar,.audit-hero-mark{background:linear-gradient(145deg,#202b39,#0b0e13)!important;border-color:rgba(190,213,240,.22)!important;color:#d8e7f8!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.q-auth-shell{background:radial-gradient(ellipse at 50% 0%,rgba(120,151,190,.13),transparent 42%),#050607!important}
+.q-auth-orbit{border-color:rgba(195,215,239,.12)!important;box-shadow:0 0 70px rgba(99,139,190,.035)}
+.q-auth-card{border-radius:5px!important;border-color:rgba(215,229,246,.14)!important;background:linear-gradient(145deg,rgba(17,20,25,.98),rgba(7,9,12,.99))!important;box-shadow:0 32px 100px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.06)!important;animation:qoriq-card-arrive .7s cubic-bezier(.2,.8,.2,1) both}
+.q-auth-mark{background:linear-gradient(145deg,#253548,#090d12)!important;border-color:rgba(196,218,243,.38)!important;color:#e9f2fc!important;box-shadow:0 8px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.15)}
+.q-auth-kicker{color:#b0c7e2!important}
+.q-auth-form input{border-radius:3px!important;background:#07090c!important;border-color:rgba(218,231,246,.14)!important}
+.q-auth-form input:focus{border-color:rgba(180,207,238,.6)!important;box-shadow:0 0 0 3px rgba(152,184,221,.08)!important}
+.q-auth-form button{border-radius:3px!important;background:linear-gradient(110deg,#293b51,#111a25)!important;border-color:rgba(192,215,243,.34)!important}
+.q-auth-form button:hover:not(:disabled){background:linear-gradient(110deg,#3a506b,#172330)!important}
+.audit-table-wrap,.audit-table{background:transparent!important}
+.audit-table th{color:#aab8c8!important}
+.audit-table td{border-color:rgba(220,230,243,.07)!important}
+@keyframes qoriq-orbit-a{0%{transform:rotateX(68deg) rotateZ(0deg)}100%{transform:rotateX(68deg) rotateZ(360deg)}}
+@keyframes qoriq-orbit-b{0%{transform:rotateY(70deg) rotateZ(360deg)}100%{transform:rotateY(70deg) rotateZ(0deg)}}
+@keyframes qoriq-core-float{0%,100%{transform:translateY(0) translateZ(32px)}50%{transform:translateY(-6px) translateZ(42px)}}
+@keyframes qoriq-heartbeat-glow{0%,100%{box-shadow:0 0 0 9px rgba(145,180,220,.025),0 0 35px rgba(111,156,207,.08),inset 0 0 24px rgba(145,180,220,.04)}50%{box-shadow:0 0 0 13px rgba(145,180,220,.035),0 0 52px rgba(111,156,207,.16),inset 0 0 28px rgba(145,180,220,.09)}}
+@keyframes qoriq-sheen{0%,65%,100%{transform:translateX(-100%)}82%{transform:translateX(100%)}}
+@keyframes qoriq-card-arrive{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:760px){.welcome:after{right:-120px!important;opacity:.6}.stat-card:hover,.panel:hover,.guardian-card:hover,.heirs-card:hover,.audit-metric:hover{transform:translateY(-2px)!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}

@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import LegacyCore from "./components/LegacyCore";
 
 const API = "http://127.0.0.1:4000";
 
@@ -225,14 +226,14 @@ export default function Home() {
         <div style={loginStyles.glow} />
 
         <section style={loginStyles.card}>
-          <div style={loginStyles.logo}>A</div>
+          <div style={loginStyles.logo}>Q</div>
 
           <p style={loginStyles.eyebrow}>
             DECENTRALIZED LEGACY PROTOCOL
           </p>
 
           <h1 style={loginStyles.title}>
-            AETHER<span>PULSE</span>
+            QORIQ
           </h1>
 
           <p style={loginStyles.subtitle}>
@@ -261,7 +262,7 @@ export default function Home() {
             />
 
             <div style={{ textAlign: "right", marginTop: "14px", marginBottom: "8px" }}>
-              <a href="/forgot-password" style={{ color: "#b5a5f5", fontSize: "12px", textDecoration: "none" }}>
+              <a href="/forgot-password" style={{ color: "#9bc7ff", fontSize: "12px", textDecoration: "none" }}>
                 Forgot password?
               </a>
             </div>
@@ -292,7 +293,7 @@ export default function Home() {
                 opacity: loginLoading ? 0.6 : 1,
               }}
             >
-              {loginLoading ? "AUTHENTICATING..." : "ACCESS COMMAND CENTER â†’"}
+              {loginLoading ? "AUTHENTICATING..." : "ACCESS COMMAND CENTER  ->"}
             </button>
           </form>
 
@@ -312,7 +313,7 @@ export default function Home() {
     <main className="dashboard">
       <aside className="sidebar">
         <div className="brand">
-          <div className="brand-icon">A</div>
+          <div className="brand-icon">Q</div>
           <div>
             <h2>QORIQ</h2>
             <span>DECENTRALIZED LEGACY</span>
@@ -323,9 +324,11 @@ export default function Home() {
 
         <a href="/" className="nav-item active">â—ˆ Overview</a>
         <a href="/digital-will" className="nav-item">â™¡ Digital Will</a>
-        <a href="/guardians" className="nav-item">â—‰ Guardians</a>
+        <a href="/guardians" className="nav-item">â—Ž Guardians</a>
         <a href="/heirs" className="nav-item">âŒ Heirs</a>
         <a href="/audit" className="nav-item">â–¤ Audit Trail</a>
+<a href="/intelligence" className="nav-item">Intelligence Suite</a>
+<a href="/sentinel" className="nav-item">Sentinel</a>
 
         <div className="sidebar-bottom">
           <div className="secure-dot" />
@@ -352,7 +355,7 @@ export default function Home() {
             </div>
 
             <button className="refresh-button" onClick={logout}>
-              Sign Out â†—
+              Sign Out
             </button>
           </div>
         </header>
@@ -372,11 +375,7 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="pulse-graphic">
-            <div className="pulse-ring ring-one" />
-            <div className="pulse-ring ring-two" />
-            <div className="pulse-core">A</div>
-          </div>
+          <LegacyCore />
         </section>
 
         <section className="stats-grid">
@@ -454,7 +453,7 @@ export default function Home() {
             >
               {heartbeatLoading
                 ? "Sending Heartbeat..."
-                : "Send Test Heartbeat â†’"}
+                : "Send Test Heartbeat  ->"}
             </button>
 
             {heartbeatMessage && (
@@ -478,7 +477,7 @@ export default function Home() {
                 onClick={() => loadDashboard(token, true)}
                 disabled={refreshing}
               >
-                {refreshing ? "Refreshing..." : "â†» Refresh"}
+                {refreshing ? "Refreshing..." : "Refresh"}
               </button>
             </div>
 
@@ -512,7 +511,7 @@ export default function Home() {
 
         <footer>
           <span>QORIQ PROTOCOL Â© 2026</span>
-          <span>INACTIVITY â‰  PROOF OF DEATH</span>
+          <span>INACTIVITY != PROOF OF DEATH</span>
         </footer>
       </section>
     </main>
@@ -522,13 +521,13 @@ export default function Home() {
 const loginStyles: Record<string, React.CSSProperties> = {
   shell: {
     minHeight: "100vh",
-    background: "#080a10",
-    color: "#f1f1f5",
+    background: "#090c11",
+    color: "#edf2f8",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
     padding: "24px",
-    fontFamily: "Arial, sans-serif",
+    fontFamily: "var(--sans)",
     position: "relative",
     overflow: "hidden",
   },
@@ -537,7 +536,7 @@ const loginStyles: Record<string, React.CSSProperties> = {
     width: "480px",
     height: "480px",
     borderRadius: "50%",
-    background: "rgba(116, 91, 185, 0.12)",
+    background: "rgba(65, 139, 231, 0.12)",
     filter: "blur(110px)",
     pointerEvents: "none",
   },
@@ -545,9 +544,9 @@ const loginStyles: Record<string, React.CSSProperties> = {
     position: "relative",
     width: "100%",
     maxWidth: "440px",
-    background: "rgba(17, 19, 29, 0.94)",
-    border: "1px solid #292b3a",
-    borderRadius: "18px",
+    background: "#101720",
+    border: "1px solid rgba(160, 179, 199, .16)",
+    borderRadius: "10px",
     padding: "42px 36px",
     boxShadow: "0 25px 100px rgba(0,0,0,0.45)",
   },
@@ -556,14 +555,14 @@ const loginStyles: Record<string, React.CSSProperties> = {
     height: "52px",
     display: "grid",
     placeItems: "center",
-    border: "1px solid #8170bd",
+    border: "1px solid #3988ee",
     borderRadius: "14px",
-    color: "#b5a5f5",
+    color: "#9bc7ff",
     fontSize: "27px",
     marginBottom: "26px",
   },
   eyebrow: {
-    color: "#9b8bc9",
+    color: "#83b9f4",
     fontSize: "10px",
     letterSpacing: "2.2px",
     fontWeight: 700,
@@ -574,13 +573,13 @@ const loginStyles: Record<string, React.CSSProperties> = {
     margin: "12px 0",
   },
   subtitle: {
-    color: "#9294a3",
+    color: "#8995a5",
     fontSize: "13px",
     lineHeight: 1.7,
   },
   divider: {
     height: "1px",
-    background: "#292b3a",
+    background: "rgba(160, 179, 199, .16)",
     margin: "28px 0",
   },
   heading: {
@@ -589,7 +588,7 @@ const loginStyles: Record<string, React.CSSProperties> = {
     marginBottom: "8px",
   },
   description: {
-    color: "#9294a3",
+    color: "#8995a5",
     fontSize: "12px",
     lineHeight: 1.7,
     marginBottom: "26px",
@@ -600,14 +599,14 @@ const loginStyles: Record<string, React.CSSProperties> = {
     letterSpacing: "1.5px",
     color: "#b3b3c2",
     marginBottom: "9px",
-    marginTop: "18px",
+    marginTop: "10px",
   },
   input: {
     width: "100%",
     boxSizing: "border-box",
-    background: "#0b0d15",
-    color: "#f1f1f5",
-    border: "1px solid #303244",
+    background: "#0b1118",
+    color: "#edf2f8",
+    border: "1px solid rgba(160, 179, 199, .24)",
     borderRadius: "8px",
     padding: "14px",
     outline: "none",
@@ -617,7 +616,7 @@ const loginStyles: Record<string, React.CSSProperties> = {
     width: "100%",
     marginTop: "26px",
     padding: "15px",
-    background: "#8170bd",
+    background: "#3988ee",
     color: "#fff",
     border: "none",
     borderRadius: "8px",
@@ -627,28 +626,29 @@ const loginStyles: Record<string, React.CSSProperties> = {
     cursor: "pointer",
   },
   error: {
-    color: "#ff7777",
+    color: "#ff777f",
     fontSize: "12px",
     marginTop: "15px",
   },
   security: {
     textAlign: "center",
-    color: "#a99bd7",
+    color: "#91bdff",
     fontSize: "10px",
     letterSpacing: "1.5px",
     marginTop: "28px",
   },
   footer: {
-    color: "#666879",
+    color: "#68788a",
     fontSize: "9px",
     letterSpacing: "1.5px",
     textAlign: "center",
     marginTop: "32px",
   },
   loading: {
-    color: "#b5a5f5",
+    color: "#9bc7ff",
     letterSpacing: "3px",
     fontSize: "12px",
   },
 };
+
 
