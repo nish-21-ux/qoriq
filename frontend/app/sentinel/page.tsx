@@ -1,8 +1,8 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 
-const API = "http://127.0.0.1:4000";
+const API = (process.env.NEXT_PUBLIC_BACKEND_URL || "http://127.0.0.1:4000");
 
 export default function SentinelPage() {
   const [loading, setLoading] = useState(false);
@@ -69,16 +69,16 @@ export default function SentinelPage() {
         </div>
 
         <p className="nav-label">WORKSPACE</p>
-        <a href="/" className="nav-item">◈ Overview</a>
-        <a href="/digital-will" className="nav-item">♡ Digital Will</a>
-        <a href="/guardians" className="nav-item">◎ Guardians</a>
-        <a href="/heirs" className="nav-item">⌁ Heirs</a>
-        <a href="/audit" className="nav-item">▤ Audit Trail</a>
+        <a href="/" className="nav-item">â—ˆ Overview</a>
+        <a href="/digital-will" className="nav-item">â™¡ Digital Will</a>
+        <a href="/guardians" className="nav-item">â—Ž Guardians</a>
+        <a href="/heirs" className="nav-item">âŒ Heirs</a>
+        <a href="/audit" className="nav-item">â–¤ Audit Trail</a>
 
         <p className="nav-label">INTELLIGENCE</p>
-        <a href="/intelligence" className="nav-item">◈ Intelligence Suite</a>
-        <a href="/sentinel" className="nav-item active">◎ Sentinel Agent</a>
-        <a href="/percept" className="nav-item">◉ PERCEPT</a>
+        <a href="/intelligence" className="nav-item">â—ˆ Intelligence Suite</a>
+        <a href="/sentinel" className="nav-item active">â—Ž Sentinel Agent</a>
+        <a href="/percept" className="nav-item">â—‰ PERCEPT</a>
 
         <div className="sidebar-bottom">
           <div className="secure-dot" />
@@ -108,7 +108,7 @@ export default function SentinelPage() {
           </p>
 
           <button onClick={runAnalysis} disabled={loading}>
-            {loading ? "ANALYZING ACTIVITY..." : "INITIATE INTELLIGENCE SCAN →"}
+            {loading ? "ANALYZING ACTIVITY..." : "INITIATE INTELLIGENCE SCAN â†’"}
           </button>
 
           {error && (
@@ -123,11 +123,11 @@ export default function SentinelPage() {
             gap: 14,
           }}>
             {[
-              ["HEARTBEATS", data.heartbeatCount ?? "—"],
-              ["INTERVALS ANALYZED", data.intervalsAnalyzed ?? "—"],
-              ["ANOMALIES DETECTED", analysis?.anomaly_count ?? "—"],
+              ["HEARTBEATS", data.heartbeatCount ?? "â€”"],
+              ["INTERVALS ANALYZED", data.intervalsAnalyzed ?? "â€”"],
+              ["ANOMALIES DETECTED", analysis?.anomaly_count ?? "â€”"],
               ["MEAN INTERVAL", analysis?.mean_interval != null
-                ? `${analysis.mean_interval} min` : "—"],
+                ? `${analysis.mean_interval} min` : "â€”"],
             ].map(([label, value]) => (
               <article style={panel} key={label}>
                 <p style={muted}>{label}</p>
@@ -183,7 +183,7 @@ export default function SentinelPage() {
           borderTop: "1px solid #202b3b",
           paddingTop: 18,
         }}>
-          SECURITY NOTICE — INACTIVITY ≠ PROOF OF DEATH.
+          SECURITY NOTICE â€” INACTIVITY â‰  PROOF OF DEATH.
           Anomaly detection cannot independently verify death, approve
           guardians, or authorize digital asset transfers.
         </p>

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-const API = "http://127.0.0.1:4000";
+const API = (process.env.NEXT_PUBLIC_BACKEND_URL || "http://127.0.0.1:4000");
 
 function Panel({title,children}:any) {
   return <section style={{background:"#10151c",border:"1px solid #293440",borderRadius:8,padding:20,minWidth:0}}>

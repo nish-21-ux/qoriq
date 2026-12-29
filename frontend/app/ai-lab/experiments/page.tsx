@@ -1,7 +1,7 @@
 ﻿"use client";
 import { useEffect, useState } from "react";
 
-const API = "http://127.0.0.1:8000";
+const API = (process.env.NEXT_PUBLIC_AI_URL || "http://127.0.0.1:8000");
 const css = `
 .wrap{max-width:1180px;margin:auto;padding:34px 26px;color:#e8edf4}
 .kicker{font-size:10px;letter-spacing:3px;color:#8b9bad}

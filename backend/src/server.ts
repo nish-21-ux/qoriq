@@ -1,4 +1,4 @@
-﻿import { sendPasswordResetEmail } from "./services/emailService";
+import { sendPasswordResetEmail } from "./services/emailService";
 import { randomBytes, createHash } from "crypto";
 import express from "express";
 import cors from "cors";
@@ -90,7 +90,7 @@ app.use(helmet());
 
 app.use(
   cors({
-    origin: process.env.FRONTEND_URL || "http://localhost:3000"
+    origin: (process.env.FRONTEND_URL || "http://localhost:3000").split(",").map((value) => value.trim()).concat(["http://localhost:3000", "http://127.0.0.1:3000"])
   })
 );
 
@@ -1405,7 +1405,8 @@ app.post("/api/sentinel/analyze", authenticateToken, apiLimiter, async (req, res
       });
     }
 
-    const aiResponse = await fetch("http://127.0.0.1:8000/analyze", {
+    const aiBaseUrl = (process.env.AI_ENGINE_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
+    const aiResponse = await fetch(`${aiBaseUrl}/analyze`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ intervals })
@@ -1605,7 +1606,7 @@ app.get("/api/intelligence/heartbeat-history", authenticateToken, apiLimiter, as
 
 const PORT = Number(process.env.PORT) || 4000;
 
-app.listen(PORT, "127.0.0.1", () => {
+app.listen(PORT, "0.0.0.0", () => {
   console.log(`AetherPulse API running at http://127.0.0.1:${PORT}`);
   console.log(`Demo mode: ${DEMO_MODE ? "ON" : "OFF"}`);
 });

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import "./audit.css";
 
-const API = "http://127.0.0.1:4000";
+const API = (process.env.NEXT_PUBLIC_BACKEND_URL || "http://127.0.0.1:4000");
 
 type AuditEvent = {
   id: string;

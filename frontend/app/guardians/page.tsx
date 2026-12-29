@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-const API = "http://127.0.0.1:4000";
+const API = (process.env.NEXT_PUBLIC_BACKEND_URL || "http://127.0.0.1:4000");
 
 type Guardian = { id: string; name: string; email: string; willId: string };
 type GuardianVote = { id: string; guardianId: string; decision: string; createdAt: string };

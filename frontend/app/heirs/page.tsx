@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-const API = "http://127.0.0.1:4000";
+const API = (process.env.NEXT_PUBLIC_BACKEND_URL || "http://127.0.0.1:4000");
 type Heir = { id: string; name: string; email: string; willId: string };
 type Will = { id: string; title: string; status: string; heirs: Heir[] };
 type AuditEvent = { id: string; eventType: string; createdAt: string };

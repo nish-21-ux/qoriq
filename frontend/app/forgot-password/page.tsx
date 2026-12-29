@@ -1,8 +1,8 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 
-const API = "http://127.0.0.1:4000";
+const API = (process.env.NEXT_PUBLIC_BACKEND_URL || "http://127.0.0.1:4000");
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
@@ -43,17 +43,17 @@ export default function ForgotPassword() {
         </a>
         <div className="q-auth-kicker"><span /> ACCOUNT RECOVERY</div>
         <h1>Recover access.</h1>
-        <p className="q-auth-copy">Enter the email associated with your owner account. If an account exists, we’ll send a secure password reset link.</p>
+        <p className="q-auth-copy">Enter the email associated with your owner account. If an account exists, weâ€™ll send a secure password reset link.</p>
 
         <form className="q-auth-form" onSubmit={submit}>
           <label htmlFor="recovery-email">EMAIL ADDRESS</label>
           <input id="recovery-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" autoComplete="email" />
           {message && <p className="q-auth-feedback success" role="status">{message}</p>}
           {error && <p className="q-auth-feedback error" role="alert">{error}</p>}
-          <button type="submit" disabled={loading}>{loading ? "SENDING REQUEST…" : "SEND RESET LINK"}<span>↗</span></button>
+          <button type="submit" disabled={loading}>{loading ? "SENDING REQUESTâ€¦" : "SEND RESET LINK"}<span>â†—</span></button>
         </form>
 
-        <a className="q-auth-back" href="/">← RETURN TO SIGN IN</a>
+        <a className="q-auth-back" href="/">â† RETURN TO SIGN IN</a>
         <div className="q-auth-foot"><span>QORIQ SECURITY</span><span>OWNER ACCESS / 01</span></div>
       </section>
     </main>

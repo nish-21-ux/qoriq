@@ -1,8 +1,8 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 
-const API = "http://127.0.0.1:4000";
+const API = (process.env.NEXT_PUBLIC_BACKEND_URL || "http://127.0.0.1:4000");
 
 export default function ResetPassword() {
   const [token, setToken] = useState("");
@@ -63,11 +63,11 @@ export default function ResetPassword() {
           <input id="confirm-password" type="password" required minLength={8} maxLength={128} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} autoComplete="new-password" placeholder="Enter your password again" />
           {message && <p className="q-auth-feedback success" role="status">{message}</p>}
           {error && <p className="q-auth-feedback error" role="alert">{error}</p>}
-          <button type="submit" disabled={loading || !token}>{loading ? "UPDATING CREDENTIALS…" : "UPDATE PASSWORD"}<span>↗</span></button>
+          <button type="submit" disabled={loading || !token}>{loading ? "UPDATING CREDENTIALSâ€¦" : "UPDATE PASSWORD"}<span>â†—</span></button>
         </form>
 
         {!token && <p className="q-auth-token-note">No reset token detected. Request a fresh link to continue.</p>}
-        <a className="q-auth-back" href="/">← RETURN TO SIGN IN</a>
+        <a className="q-auth-back" href="/">â† RETURN TO SIGN IN</a>
         <div className="q-auth-foot"><span>QORIQ SECURITY</span><span>OWNER ACCESS / 02</span></div>
       </section>
     </main>
