@@ -1,4 +1,4 @@
-import { sendPasswordResetEmail } from "./services/emailService";
+﻿import { sendPasswordResetEmail } from "./services/emailService";
 import { randomBytes, createHash } from "crypto";
 import express from "express";
 import cors from "cors";
@@ -18,6 +18,7 @@ if (!JWT_SECRET) {
 }
 
 const app = express();
+app.set('trust proxy', 1);
 
 type AuthPayload = {
   ownerId: string;
@@ -177,7 +178,7 @@ app.post("/api/auth/register", async (req, res) => {
     ) {
       return res.status(400).json({
         success: false,
-        message: "Name, valid email, and password (8Ã¢â‚¬â€œ72 bytes) are required."
+        message: "Name, valid email, and password (8ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“72 bytes) are required."
       });
     }
 
@@ -1610,6 +1611,7 @@ app.listen(PORT, "0.0.0.0", () => {
   console.log(`AetherPulse API running at http://127.0.0.1:${PORT}`);
   console.log(`Demo mode: ${DEMO_MODE ? "ON" : "OFF"}`);
 });
+
 
 
 
