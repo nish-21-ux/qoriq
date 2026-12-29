@@ -1,4 +1,4 @@
-﻿import { sendPasswordResetEmail } from "./services/emailService";
+import { sendPasswordResetEmail } from "./services/emailService";
 import { randomBytes, createHash } from "crypto";
 import express from "express";
 import cors from "cors";
@@ -66,6 +66,23 @@ function authenticateToken(
 
 function getOwnerId(res: express.Response): string {
   return (res.locals.auth as AuthPayload).ownerId;
+}
+
+type GuardianAuthPayload = { role: "guardian"; guardianId: string; willId: string };
+
+function authenticateGuardianToken(req: express.Request, res: express.Response, next: express.NextFunction) {
+  const header = req.headers.authorization;
+  if (!header?.startsWith("Bearer ")) return res.status(401).json({ success: false, message: "Guardian session required." });
+  try {
+    const decoded = jwt.verify(header.slice(7), JWT_SECRET!) as GuardianAuthPayload;
+    if (decoded.role !== "guardian" || typeof decoded.guardianId !== "string" || typeof decoded.willId !== "string") {
+      return res.status(403).json({ success: false, message: "Invalid guardian session." });
+    }
+    res.locals.guardianAuth = decoded;
+    return next();
+  } catch {
+    return res.status(403).json({ success: false, message: "Guardian session is invalid or expired." });
+  }
 }
 
 async function getOwnedWill(willId: string, ownerId: string) {
@@ -677,6 +694,65 @@ app.post(
 );
 
 // --------------------------------------------------
+// INDEPENDENT GUARDIAN ACCESS
+// --------------------------------------------------
+
+app.post("/api/wills/:willId/guardians/:guardianId/invite", authenticateToken, writeLimiter, async (req, res) => {
+  try {
+    const ownerId = getOwnerId(res);
+    const willId = String(req.params.willId);
+    const guardianId = String(req.params.guardianId);
+    const will = await prisma.digitalWill.findFirst({
+      where: { id: willId, ownerId },
+      include: { guardians: { where: { id: guardianId } } }
+    });
+    const guardian = will?.guardians[0];
+    if (!will || !guardian) return res.status(404).json({ success: false, message: "Guardian or digital will not found." });
+
+    const rawToken = randomBytes(32).toString("hex");
+    const tokenHash = createHash("sha256").update(rawToken).digest("hex");
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    await prisma.$transaction([
+      prisma.guardianAccessToken.updateMany({ where: { guardianId, usedAt: null }, data: { usedAt: new Date() } }),
+      prisma.guardianAccessToken.create({ data: { guardianId, tokenHash, expiresAt } })
+    ]);
+    const frontendUrl = (process.env.FRONTEND_URL || "http://localhost:3000").split(",")[0].trim().replace(/\/$/, "");
+    const inviteUrl = `${frontendUrl}/guardian-access?token=${encodeURIComponent(rawToken)}`;
+    const { sendGuardianInvitationEmail } = await import("./services/emailService");
+    await sendGuardianInvitationEmail(guardian.email, inviteUrl, guardian.name, will.title);
+    await prisma.auditEvent.create({ data: { eventType: "GUARDIAN_INVITATION_SENT", details: JSON.stringify({ willId, guardianId, timestamp: new Date().toISOString() }) } });
+    return res.status(200).json({ success: true, message: `Invitation sent to ${guardian.email}. The link expires in 24 hours.` });
+  } catch (error) {
+    console.error("Guardian invitation error:", error);
+    return res.status(500).json({ success: false, message: "Could not send guardian invitation. Check the email service configuration." });
+  }
+});
+
+app.post("/api/guardian/auth/verify", writeLimiter, async (req, res) => {
+  try {
+    const token = req.body?.token;
+    if (typeof token !== "string" || token.length < 32 || token.length > 256) return res.status(400).json({ success: false, message: "A valid invitation token is required." });
+    const tokenHash = createHash("sha256").update(token).digest("hex");
+    const record = await prisma.guardianAccessToken.findUnique({ where: { tokenHash }, include: { guardian: { include: { will: true } } } });
+    if (!record || record.usedAt || record.expiresAt <= new Date()) return res.status(400).json({ success: false, message: "This invitation link is invalid, expired, or already used. Ask the owner to send a new invitation." });
+    const consumed = await prisma.guardianAccessToken.updateMany({ where: { id: record.id, usedAt: null, expiresAt: { gt: new Date() } }, data: { usedAt: new Date() } });
+    if (consumed.count !== 1) return res.status(409).json({ success: false, message: "This invitation link has already been used." });
+    const guardianToken = jwt.sign({ role: "guardian", guardianId: record.guardianId, willId: record.guardian.willId }, JWT_SECRET!, { expiresIn: "2h" });
+    return res.json({ success: true, token: guardianToken, guardian: { name: record.guardian.name, email: record.guardian.email }, will: { id: record.guardian.will.id, title: record.guardian.will.title, status: record.guardian.will.status } });
+  } catch (error) {
+    console.error("Guardian verification error:", error);
+    return res.status(500).json({ success: false, message: "Could not verify guardian invitation." });
+  }
+});
+
+app.get("/api/guardian/session", authenticateGuardianToken, async (_req, res) => {
+  const auth = res.locals.guardianAuth as GuardianAuthPayload;
+  const guardian = await prisma.guardian.findFirst({ where: { id: auth.guardianId, willId: auth.willId }, include: { will: { select: { id: true, title: true, status: true } }, votes: true } });
+  if (!guardian) return res.status(404).json({ success: false, message: "Guardian record not found." });
+  return res.json({ success: true, guardian: { id: guardian.id, name: guardian.name, email: guardian.email }, will: guardian.will, votes: guardian.votes });
+});
+
+// --------------------------------------------------
 // HEIRS
 // --------------------------------------------------
 
@@ -1006,161 +1082,43 @@ app.get(
 );
 
 // --------------------------------------------------
-// GUARDIAN VOTING
-// DEMO WORKFLOW: OWNER AUTHENTICATION ONLY.
+// GUARDIAN VOTING — INDEPENDENT GUARDIAN SESSION ONLY
 // --------------------------------------------------
 
-app.post(
-  "/api/wills/:willId/guardian-votes",
-  authenticateToken,
-  async (req, res) => {
-    try {
-      const ownerId = getOwnerId(res);
-      const willId = String(req.params.willId);
-      const { guardianId, decision } = req.body;
+// Owner-authenticated submissions are deliberately rejected. Guardian identity
+// is derived exclusively from the short-lived guardian JWT, never from request data.
+app.post("/api/wills/:willId/guardian-votes", authenticateToken, async (_req, res) => {
+  return res.status(403).json({ success: false, message: "Owner-submitted guardian votes are disabled. Use the independent guardian invitation link." });
+});
 
-      if (
-        typeof guardianId !== "string" ||
-        !guardianId.trim() ||
-        typeof decision !== "string" ||
-        !["APPROVE", "REJECT"].includes(decision)
-      ) {
-        return res.status(400).json({
-          success: false,
-          message:
-            "Valid guardianId and decision (APPROVE or REJECT) are required."
-        });
-      }
+app.post("/api/guardian/votes", authenticateGuardianToken, async (req, res) => {
+  try {
+    const auth = res.locals.guardianAuth as GuardianAuthPayload;
+    const decision = req.body?.decision;
+    if (decision !== "APPROVE" && decision !== "REJECT") return res.status(400).json({ success: false, message: "Decision must be APPROVE or REJECT." });
+    const will = await prisma.digitalWill.findUnique({ where: { id: auth.willId }, include: { guardians: true } });
+    if (!will || !will.guardians.some(g => g.id === auth.guardianId)) return res.status(403).json({ success: false, message: "Guardian is not registered for this will." });
+    if (will.status !== "REVIEW_REQUIRED") return res.status(409).json({ success: false, message: `Voting is unavailable. Current status: ${will.status}` });
+    if (will.guardians.length < 3) return res.status(400).json({ success: false, message: "At least three registered guardians are required." });
 
-      const will = await prisma.digitalWill.findFirst({
-        where: {
-          id: willId,
-          ownerId
-        },
-        include: {
-          guardians: true
-        }
-      });
-
-      if (!will) {
-        return res.status(404).json({
-          success: false,
-          message: "Digital will not found."
-        });
-      }
-
-      if (will.status !== "REVIEW_REQUIRED") {
-        return res.status(409).json({
-          success: false,
-          message: `Voting is unavailable. Current status: ${will.status}`
-        });
-      }
-
-      if (will.guardians.length < 3) {
-        return res.status(400).json({
-          success: false,
-          message: "At least 3 guardians must be registered before voting."
-        });
-      }
-
-      const guardian = will.guardians.find(
-        (item) => item.id === guardianId
-      );
-
-      if (!guardian) {
-        return res.status(403).json({
-          success: false,
-          message: "This guardian is not registered for this will."
-        });
-      }
-
-      const vote = await prisma.guardianVote.create({
-        data: {
-          guardianId,
-          willId,
-          decision
-        }
-      });
-
-      const approvals = await prisma.guardianVote.count({
-        where: { willId, decision: "APPROVE" }
-      });
-
-      const rejections = await prisma.guardianVote.count({
-        where: { willId, decision: "REJECT" }
-      });
-
-      const requiredVotes = Math.max(
-        2,
-        Math.ceil((will.guardians.length * 2) / 3)
-      );
-
-      let finalStatus = will.status;
-
-      if (approvals >= requiredVotes) {
-        finalStatus = "GUARDIAN_APPROVED";
-      } else if (rejections >= requiredVotes) {
-        finalStatus = "GUARDIAN_REJECTED";
-      }
-
-      if (finalStatus !== will.status) {
-        await prisma.digitalWill.update({
-          where: { id: willId },
-          data: { status: finalStatus }
-        });
-      }
-
-      await prisma.auditEvent.create({
-        data: {
-          eventType: "GUARDIAN_VOTE",
-          details: JSON.stringify({
-            ownerId,
-            willId,
-            guardianId,
-            decision,
-            approvals,
-            rejections,
-            requiredVotes,
-            finalStatus,
-            timestamp: new Date().toISOString()
-          })
-        }
-      });
-
-      return res.status(201).json({
-        success: true,
-        message: "Guardian vote recorded successfully.",
-        vote,
-        voting: {
-          approvals,
-          rejections,
-          requiredVotes,
-          totalGuardians: will.guardians.length,
-          status: finalStatus
-        },
-        assetReleaseAuthorized: false,
-        warning:
-          "Demo workflow only. The guardian's independent identity has not been verified."
-      });
-    } catch (error) {
-      const prismaError = error as { code?: string };
-
-      if (prismaError.code === "P2002") {
-        return res.status(409).json({
-          success: false,
-          message: "This guardian has already voted on this will."
-        });
-      }
-
-      console.error("Guardian voting error:", error);
-
-      return res.status(500).json({
-        success: false,
-        message: "Could not record guardian vote."
-      });
-    }
+    const result = await prisma.$transaction(async (tx) => {
+      const vote = await tx.guardianVote.create({ data: { guardianId: auth.guardianId, willId: auth.willId, decision } });
+      const approvals = await tx.guardianVote.count({ where: { willId: auth.willId, decision: "APPROVE" } });
+      const rejections = await tx.guardianVote.count({ where: { willId: auth.willId, decision: "REJECT" } });
+      const requiredVotes = Math.max(2, Math.ceil(will.guardians.length * 2 / 3));
+      const finalStatus = approvals >= requiredVotes ? "GUARDIAN_APPROVED" : rejections >= requiredVotes ? "GUARDIAN_REJECTED" : will.status;
+      if (finalStatus !== will.status) await tx.digitalWill.update({ where: { id: auth.willId }, data: { status: finalStatus } });
+      await tx.auditEvent.create({ data: { eventType: "GUARDIAN_VOTE", details: JSON.stringify({ willId: auth.willId, guardianId: auth.guardianId, decision, approvals, rejections, requiredVotes, finalStatus, timestamp: new Date().toISOString() }) } });
+      return { vote, approvals, rejections, requiredVotes, finalStatus };
+    });
+    return res.status(201).json({ success: true, message: "Guardian vote recorded.", vote: result.vote, voting: { approvals: result.approvals, rejections: result.rejections, requiredVotes: result.requiredVotes, totalGuardians: will.guardians.length, status: result.finalStatus }, assetReleaseAuthorized: false, warning: "Email access verification confirms control of the invited email address only; it does not verify legal identity or authorize asset transfer." });
+  } catch (error) {
+    const prismaError = error as { code?: string };
+    if (prismaError.code === "P2002") return res.status(409).json({ success: false, message: "This guardian has already voted on this will." });
+    console.error("Independent guardian vote error:", error);
+    return res.status(500).json({ success: false, message: "Could not record guardian vote." });
   }
-);
+});
 
 // --------------------------------------------------
 // DEMO RELEASE REQUEST

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -16,6 +16,12 @@ export default function GuardiansPage() {
   const [error, setError] = useState("");
   const [auditWarning, setAuditWarning] = useState("");
   const [refreshing, setRefreshing] = useState(false);
+  const [guardianName, setGuardianName] = useState("");
+  const [guardianEmail, setGuardianEmail] = useState("");
+  const [addingGuardian, setAddingGuardian] = useState(false);
+  const [addMessage, setAddMessage] = useState("");
+  const [inviteBusy, setInviteBusy] = useState<string | null>(null);
+  const [inviteMessage, setInviteMessage] = useState("");
 
   const loadData = useCallback(async (isRefresh = false) => {
     if (isRefresh) setRefreshing(true); else setLoading(true);
@@ -59,6 +65,66 @@ export default function GuardiansPage() {
   }, []);
 
   useEffect(() => { void loadData(); }, [loadData]);
+
+  async function addGuardian(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!will) return;
+
+    setAddingGuardian(true);
+    setAddMessage("");
+    setError("");
+
+    try {
+      const token = sessionStorage.getItem("aetherpulse_token");
+      if (!token) throw new Error("Your session has expired. Please log in again.");
+
+      const response = await fetch(
+        `${API}/api/wills/${encodeURIComponent(will.id)}/guardians`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            name: guardianName.trim(),
+            email: guardianEmail.trim(),
+          }),
+        }
+      );
+
+      const data = await response.json();
+      if (!response.ok || data.success !== true) {
+        throw new Error(data.message || "Could not register guardian.");
+      }
+
+      setGuardianName("");
+      setGuardianEmail("");
+      setAddMessage("Guardian registered successfully.");
+      await loadData(true);
+    } catch (err) {
+      setAddMessage(err instanceof Error ? err.message : "Guardian registration failed.");
+    } finally {
+      setAddingGuardian(false);
+    }
+  }
+  async function inviteGuardian(guardianId: string) {
+    if (!will) return;
+    setInviteBusy(guardianId);
+    setInviteMessage("");
+    try {
+      const token = sessionStorage.getItem("aetherpulse_token");
+      if (!token) throw new Error("Your owner session has expired.");
+      const response = await fetch(`${API}/api/wills/${encodeURIComponent(will.id)}/guardians/${encodeURIComponent(guardianId)}/invite`, {
+        method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: "{}"
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Invitation could not be sent.");
+      setInviteMessage(data.message || "Guardian invitation sent.");
+    } catch (err) {
+      setInviteMessage(err instanceof Error ? err.message : "Invitation failed.");
+    } finally { setInviteBusy(null); }
+  }
 
   const guardians = will?.guardians ?? [];
   const latestVotes = useMemo(() => {
@@ -120,7 +186,39 @@ export default function GuardiansPage() {
         <section className="guardian-main-grid">
           <article className="guardian-card">
             <div className="guardian-card-head"><div><p className="eyebrow">REGISTERED NETWORK</p><h3>Guardian directory</h3></div><span className="guardian-count">{loading ? "â€¦" : `${guardians.length} RECORDS`}</span></div>
-            {loading ? <p className="guardian-empty">Loading guardian recordsâ€¦</p> : guardians.length === 0 ? <div className="guardian-empty-state"><span className="guardian-empty-mark">â€”</span><strong>No guardians registered</strong><p>Add guardian contacts through your digital will workspace. They will appear here once saved.</p><a href="/digital-will">Open Digital Will <span>â†’</span></a></div> : <div className="guardian-directory">{guardians.map((guardian, index) => {
+            {inviteMessage && <p role="status" className="guardian-notice">{inviteMessage}</p>}
+            {will && (
+              <form onSubmit={addGuardian} className="will-create-form" style={{ marginBottom: "22px" }}>
+                <p className="eyebrow">ADD / GOVERNANCE MEMBER</p>
+                <label htmlFor="guardian-name">Guardian name</label>
+                <input
+                  id="guardian-name"
+                  value={guardianName}
+                  onChange={(event) => setGuardianName(event.target.value)}
+                  placeholder="Full name"
+                  maxLength={100}
+                  required
+                />
+                <label htmlFor="guardian-email">Guardian email</label>
+                <input
+                  id="guardian-email"
+                  type="email"
+                  value={guardianEmail}
+                  onChange={(event) => setGuardianEmail(event.target.value)}
+                  placeholder="guardian@example.com"
+                  maxLength={254}
+                  required
+                />
+                <button
+                  type="submit"
+                  className="primary-button"
+                  disabled={addingGuardian || !guardianName.trim() || !guardianEmail.trim()}
+                >
+                  {addingGuardian ? "Registering..." : "Register Guardian"}
+                </button>
+                {addMessage && <p role="status" style={{ marginTop: "10px" }}>{addMessage}</p>}
+              </form>
+            )}            {loading ? <p className="guardian-empty">Loading guardian recordsâ€¦</p> : guardians.length === 0 ? <div className="guardian-empty-state"><span className="guardian-empty-mark">â€”</span><strong>No guardians registered</strong><p>Add guardian contacts through your digital will workspace. They will appear here once saved.</p><a href="/digital-will">Open Digital Will <span>â†’</span></a></div> : <div className="guardian-directory">{guardians.map((guardian, index) => {
               const vote = latestVotes.get(guardian.id);
               const decision = vote?.decision ?? "PENDING";
               const statusClass = decision === "APPROVE" ? "approved" : decision === "REJECT" ? "rejected" : "pending";
@@ -129,6 +227,7 @@ export default function GuardiansPage() {
                 <div className="guardian-avatar">{guardian.name.trim().charAt(0).toUpperCase() || "G"}</div>
                 <div className="guardian-person-info"><strong>{guardian.name}</strong><span>{guardian.email}</span></div>
                 <div className={`guardian-vote-state ${statusClass}`}><i />{decision.replaceAll("_", " ")}</div>
+                <button type="button" className="refresh-button" onClick={() => void inviteGuardian(guardian.id)} disabled={inviteBusy !== null}>{inviteBusy === guardian.id ? "Sending..." : "Send access link"}</button>
               </div>;
             })}</div>}
             <div className="guardian-card-foot">Guardian details are retrieved directly from your backend. No identity verification is performed in this demo.</div>

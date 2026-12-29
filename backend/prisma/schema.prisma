@@ -39,6 +39,7 @@ model Guardian {
   willId    String
   will      DigitalWill @relation(fields: [willId], references: [id])
   votes     GuardianVote[]
+  accessTokens GuardianAccessToken[]
 
   @@unique([email, willId])
 }
@@ -88,4 +89,16 @@ model PasswordResetToken {
   createdAt DateTime  @default(now())
 
   @@index([ownerId])
+}
+
+model GuardianAccessToken {
+  id         String   @id @default(cuid())
+  tokenHash  String   @unique
+  guardianId String
+  guardian   Guardian @relation(fields: [guardianId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime @default(now())
+
+  @@index([guardianId])
 }
