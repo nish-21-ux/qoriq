@@ -27,7 +27,7 @@
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^22.0.0",
     "@types/nodemailer": "^8.0.2",
-    "prisma": "^6.19.3",
+    "prisma": "6.19.3",
     "tsx": "^4.19.0",
     "typescript": "^5.7.0"
   }
